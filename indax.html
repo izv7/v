@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قاموسي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:#f4f4f5;font-family:Arial,sans-serif;min-height:100vh;padding:24px 16px}
+main{max-width:520px;margin:40px auto}
+h1{font-size:23px;font-weight:700;margin:0 0 24px}
+label{display:block;font-size:15px;margin:18px 0 9px;color:#d6d6da}
+input{width:100%;background:#1b1c21;border:1px solid #34363e;border-radius:12px;padding:15px;color:#fff;font-size:17px;outline:none}
+input:focus{border-color:#888}
+input::placeholder{color:#777}
+.buttons{display:flex;gap:10px;margin-top:20px}
+button{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+#add{background:#30323a;color:#fff}
+#save{background:#f0f0f0;color:#111}
+#entries{margin-top:28px;display:grid;gap:12px}
+.entry{background:#1b1c21;border:1px solid #30323a;border-radius:14px;padding:15px}
+.entry strong{display:block;font-size:18px;margin-bottom:12px}
+.translation{padding-top:9px;color:#d7d7dc;line-height:1.5}
+.translation span{display:inline-block;min-width:35px}
+</style>
+</head>
+<body>
+<main>
+  <h1>قاموسي</h1>
+  <label for="arabic">🇸🇦 العربية</label>
+  <input id="arabic" autocomplete="off" placeholder="">
+  <label for="spanish">🇪🇸 الإسبانية</label>
+  <input id="spanish" autocomplete="off" placeholder="">
+  <label for="indonesian">🇮🇩 الإندونيسية</label>
+  <input id="indonesian" autocomplete="off" placeholder="">
+  <div class="buttons">
+    <button id="add" type="button">إضافة</button>
+    <button id="save" type="button">حفظ</button>
+  </div>
+  <section id="entries" aria-live="polite"></section>
+</main>
+<script>
+const fields = ['arabic','spanish','indonesian'];
+const entriesEl = document.getElementById('entries');
+let entries = [];
+try { entries = JSON.parse(localStorage.getItem('myDictionary') || '[]'); } catch(e) { entries = []; }
+function render(){
+  entriesEl.replaceChildren();
+  entries.forEach(item=>{
+    const card=document.createElement('article'); card.className='entry';
+    const title=document.createElement('strong'); title.textContent='🇸🇦 '+item.arabic;
+    const es=document.createElement('div'); es.className='translation'; es.textContent='🇪🇸 '+item.spanish;
+    const id=document.createElement('div'); id.className='translation'; id.textContent='🇮🇩 '+item.indonesian;
+    card.append(title,es,id); entriesEl.append(card);
+  });
+}
+function readFields(){return Object.fromEntries(fields.map(id=>[id,document.getElementById(id).value.trim()]));}
+function clearFields(){fields.forEach(id=>document.getElementById(id).value='');document.getElementById('arabic').focus();}
+document.getElementById('add').addEventListener('click',()=>{
+  const item=readFields();
+  if(!item.arabic && !item.spanish && !item.indonesian) return;
+  entries.push(item); render(); clearFields();
+});
+document.getElementById('save').addEventListener('click',()=>{
+  localStorage.setItem('myDictionary',JSON.stringify(entries));
+  const b=document.getElementById('save'); const old=b.textContent; b.textContent='تم الحفظ ✓';
+  setTimeout(()=>b.textContent=old,1400);
+});
+render();
+</script>
+</body>
+</html>
